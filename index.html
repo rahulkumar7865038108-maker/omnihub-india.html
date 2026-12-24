@@ -67,7 +67,6 @@ function checkout(){if(!cart.length)return notice('Cart is empty');whatsapp('Ord
 function startPay(id){payItem=digital.find(x=>x.id===id);$('payInfo').innerHTML=`<div class="panel p-4"><b>${payItem.name}</b><div class="text-2xl font-extrabold mt-2">${fmt(payItem.price)}</div><p class="muted text-xs mt-2">UPI ID: ${cfg.upi}</p></div>`;openM('payModal')}
 function payNow(){if(!payItem)return;location.href=`upi://pay?pa=${encodeURIComponent(cfg.upi)}&pn=${encodeURIComponent(cfg.brand)}&am=${payItem.price.toFixed(2)}&cu=INR&tn=${encodeURIComponent(payItem.name)}`;setTimeout(()=>whatsapp(`I am enquiring about ${payItem.name} (${fmt(payItem.price)}). Please confirm details.`),800)}
 function lead(){let m=$('leadMessage').value.trim();if(!m)return notice('Write a message first');whatsapp(`Hello, I am ${$('leadName').value.trim()||'a customer'}. ${m}`)}
-
 async function sendChat(){
   const input = $('question');
   const chat = $('chat');
