@@ -66,7 +66,11 @@ function whatsapp(msg){window.open('https://wa.me/'+(cfg.whats||base.whats)+'?te
 function checkout(){if(!cart.length)return notice('Cart is empty');whatsapp('Order enquiry:\n'+cart.map(p=>`${p.name} x${p.qty}: ${fmt(p.price*p.qty)}`).join('\n')+'\nTotal: '+fmt(cart.reduce((a,x)=>a+x.price*x.qty,0)))}
 function startPay(id){payItem=digital.find(x=>x.id===id);$('payInfo').innerHTML=`<div class="panel p-4"><b>${payItem.name}</b><div class="text-2xl font-extrabold mt-2">${fmt(payItem.price)}</div><p class="muted text-xs mt-2">UPI ID: ${cfg.upi}</p></div>`;openM('payModal')}
 function payNow(){if(!payItem)return;location.href=`upi://pay?pa=${encodeURIComponent(cfg.upi)}&pn=${encodeURIComponent(cfg.brand)}&am=${payItem.price.toFixed(2)}&cu=INR&tn=${encodeURIComponent(payItem.name)}`;setTimeout(()=>whatsapp(`I am enquiring about ${payItem.name} (${fmt(payItem.price)}). Please confirm details.`),800)}
-function lead(){let m=$('leadMessage').value.trim();if(!m)return notice('Write a message first');whatsapp(`Hello, I am ${$('leadName').value.trim()||'a customer'}. ${m}`)}
+function tab(id){
+  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===id));
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.id===id));
+  scrollTo({top:0,behavior:'smooth'})
+}
 function reply(q){q=q.toLowerCase();if(/emi|gst|discount|age|qr|word/.test(q))return'Open Free Tools for EMI, GST, discount, age, QR and word count utilities.';if(/product|cart|shop/.test(q))return'Open Products to view the sample catalogue and add items to cart.';if(/digital|template|upi|payment/.test(q))return'Digital Store has sample resources. UPI payments must be manually verified by the owner.';if(/contact|whatsapp|service/.test(q))return'Open Contact to send a WhatsApp enquiry. Never share OTPs, passwords or UPI PINs.';return'I can help you navigate the website. Ask about tools, products, digital resources or contact.'}
 async function sendChat(){
   const input = $('question');
