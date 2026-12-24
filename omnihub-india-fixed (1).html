@@ -44,7 +44,23 @@ const goods=[{id:1,name:'Everyday Utility Pouch',cat:'Accessories',price:299,des
 const digital=[{id:11,name:'Creator Starter Pack',price:99,desc:'Sample content planning checklist.',emoji:'🚀'},{id:12,name:'Small Business Planner',price:149,desc:'Sample planning template.',emoji:'📒'},{id:13,name:'Website Starter Service',price:2999,desc:'Enquiry only; scope and quote agreed first.',emoji:'🧩'}];
 const $=id=>document.getElementById(id),fmt=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
 function notice(s){$('toast').textContent=s;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2500)}
-function tab(id){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.id===id));scrollTo({top:0,behavior:'smooth'})}
+function tab(id){
+  const target = document.getElementById(id);
+  if (!target) {
+    console.error('Section not found:', id);
+    return;
+  }
+
+  document.querySelectorAll('.view').forEach(x => {
+    x.classList.toggle('active', x === target);
+  });
+
+  document.querySelectorAll('.tab').forEach(x => {
+    x.classList.toggle('active', x.dataset.id === id);
+  });
+
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
 function theme(){document.body.classList.toggle('light');localStorage.setItem('oh_theme',document.body.classList.contains('light')?'light':'dark')}if(localStorage.getItem('oh_theme')==='light')document.body.classList.add('light');
 function setBrand(){ $('brand').textContent=cfg.brand;$('foot').textContent=cfg.brand }function owner(){$('sBrand').value=cfg.brand;$('sWhats').value=cfg.whats;$('sUpi').value=cfg.upi;openM('ownerModal')}
 function saveOwner(){cfg={brand:$('sBrand').value.trim()||base.brand,whats:$('sWhats').value.replace(/\D/g,''),upi:$('sUpi').value.trim()};localStorage.setItem('oh_cfg',JSON.stringify(cfg));setBrand();closeM('ownerModal');notice('Saved on this device')}
