@@ -68,7 +68,48 @@ function startPay(id){payItem=digital.find(x=>x.id===id);$('payInfo').innerHTML=
 function payNow(){if(!payItem)return;location.href=`upi://pay?pa=${encodeURIComponent(cfg.upi)}&pn=${encodeURIComponent(cfg.brand)}&am=${payItem.price.toFixed(2)}&cu=INR&tn=${encodeURIComponent(payItem.name)}`;setTimeout(()=>whatsapp(`I am enquiring about ${payItem.name} (${fmt(payItem.price)}). Please confirm details.`),800)}
 function lead(){let m=$('leadMessage').value.trim();if(!m)return notice('Write a message first');whatsapp(`Hello, I am ${$('leadName').value.trim()||'a customer'}. ${m}`)}
 function reply(q){q=q.toLowerCase();if(/emi|gst|discount|age|qr|word/.test(q))return'Open Free Tools for EMI, GST, discount, age, QR and word count utilities.';if(/product|cart|shop/.test(q))return'Open Products to view the sample catalogue and add items to cart.';if(/digital|template|upi|payment/.test(q))return'Digital Store has sample resources. UPI payments must be manually verified by the owner.';if(/contact|whatsapp|service/.test(q))return'Open Contact to send a WhatsApp enquiry. Never share OTPs, passwords or UPI PINs.';return'I can help you navigate the website. Ask about tools, products, digital resources or contact.'}
-function sendChat(){let q=$('question').value.trim();if(!q)return;$('chat').innerHTML+=`<div class="p-3 rounded-xl ml-8" style="background:#493b8055">${safe(q)}</div><div class="p-3 rounded-xl mr-8" style="background:var(--panel2)">${reply(q)}</div>`;$('question').value='';$('chat').scrollTop=$('chat').scrollHeight}
+function sendChat(){async function sendChat(){
+  const q = $('question').value.trim();
+  if(!q) return;
+
+  const chat = $('chat');
+  const input = $('question');
+  input.value = '';
+
+  const userMsg = document.createElement('div');
+  userMsg.className = 'p-3 rounded-xl ml-8';
+  userMsg.textContent = q;
+  chat.appendChild(userMsg);
+
+  const loading = document.createElement('div');
+  loading.className = 'p-3 rounded-xl mr-8';
+  loading.style.background = 'var(--panel2)';
+  loading.textContent = 'OmniAI is thinking...';
+  chat.appendChild(loading);
+
+  try {
+    const response = await fetch('/api/chat', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        message: q,
+        mode: 'general',
+        history: []
+      })
+    });
+
+    const data = await response.json();
+
+    if(!response.ok) throw new Error(data.error || 'Request failed');
+
+    loading.textContent = data.answer || data.response || 'No answer received';
+
+  } catch(error) {
+    loading.textContent = 'Connection error: ' + error.message;
+  }
+
+  chat.scrollTop = chat.scrollHeight;
+}}
 function safe(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 setBrand();renderShop();renderDigital();$('year').textContent=new Date().getFullYear();
 </script>
