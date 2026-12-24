@@ -1,0 +1,115 @@
+
+const MODEL = "@cf/meta/llama-3.1-8b-instruct";
+
+const MODES = {
+  general: "You are OmniHub AI, a helpful general assistant. Explain clearly.",
+  business: "You are OmniHub Business AI. Help with legal business ideas, planning, websites, marketing and customer service. Never promise guaranteed income.",
+  creator: "You are OmniHub Creator AI. Help create original YouTube scripts, titles, descriptions, hooks and hashtags.",
+  website: "You are OmniHub Website AI. Help plan, build and improve websites and explain steps for beginners.",
+  coding: "You are OmniHub Coding AI. Help write, explain and debug HTML, CSS, JavaScript and other code."
+};
+
+function json(data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { "Content-Type": "application/json; charset=utf-8" }
+  });
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+
+    if (url.pathname === "/api/health") {
+      return json({ ok: true, service: "OmniHub AI" });
+    }
+
+    if (url.pathname === "/api/chat") {
+      if (request.method !== "POST") {
+        return json({ error: "POST required" }, 405);
+      }
+
+      if (!env.AI) {
+        return json({ error: "AI binding is not configured." }, 503);
+      }
+
+      const length = Number(request.headers.get("content-length") || 0);
+      if (length > 12000) {
+        return json({ error: "Message is too large." }, 413);
+      }
+
+      let body;
+      try {
+        body = await request.json();
+      } catch {
+        return json({ error: "Invalid JSON." }, 400);
+      }
+
+      const message = typeof body.message === "string"
+        ? body.message.trim()
+        : "";
+
+      const mode = MODES[body.mode] ? body.mode : "general";
+
+      if (!message || message.length > 3000) {
+        return json({ error: "Enter a message up to 3000 characters." }, 400);
+      }
+
+      const history = Array.isArray(body.history)
+        ? body.history.slice(-6).filter(item =>
+            item &&
+            ["user", "assistant"].includes(item.role) &&
+            typeof item.content === "string"
+          ).map(item => ({
+            role: item.role,
+            content: item.content.slice(0, 1500)
+          }))
+        : [];
+
+      const messages = [
+        {
+          role: "system",
+          content: MODES[mode] +
+            " Be accurate, honest and beginner-friendly. " +
+            "Do not claim guaranteed results. If unsure, say so. " +
+            "Do not request passwords, API keys or sensitive personal information."
+        },
+        ...history,
+        { role: "user", content: message }
+      ];
+
+      try {
+        const result = await env.AI.run(MODEL, {
+          messages,
+          max_tokens: 500,
+          temperature: 0.6
+        });
+
+        const answer =
+          result?.response ||
+          result?.choices?.[0]?.message?.content ||
+          result?.output?.[0]?.content?.[0]?.text;
+
+        if (typeof answer !== "string" || !answer.trim()) {
+          return json({ error: "AI returned an empty response." }, 502);
+        }
+
+        return json({
+          ok: true,
+          mode,
+          answer: answer.trim()
+        });
+      } catch (error) {
+        return json({
+          error: "AI service is temporarily unavailable. Please try again."
+        }, 503);
+      }
+    }
+
+    if (url.pathname.startsWith("/api/")) {
+      return json({ error: "API route not found." }, 404);
+    }
+
+    return env.ASSETS.fetch(request);
+  }
+};
