@@ -208,11 +208,11 @@ if (url.pathname === "/api/krymora/research") {
         const result = await env.DB.prepare(
           "SELECT * FROM approvals ORDER BY id DESC LIMIT 50"
         ).all();
-if (url.pathname === "/api/trends") {
+if (url.pathname === "/api/trends") { 
   if (request.method !== "GET") {
     return json({ error: "GET required" }, 405);
   }
- /api/trends
+ 
   try {
     const response = await fetch(
       "https://trends.google.com/trending/rss?geo=US",
