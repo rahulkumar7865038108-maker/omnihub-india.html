@@ -212,7 +212,7 @@ if (url.pathname === "/api/trends") {
   if (request.method !== "GET") {
     return json({ error: "GET required" }, 405);
   }
-
+ /api/trends
   try {
     const response = await fetch(
       "https://trends.google.com/trending/rss?geo=US",
@@ -248,7 +248,7 @@ if (url.pathname === "/api/trends") {
       count: topics.length,
       topics
     });
- /api/trends
+    
   } catch {
     return json({ error: "Trend research failed" }, 500);
   }
