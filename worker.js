@@ -106,7 +106,72 @@ export default {
       }
     }
 
-    if (url.pathname.startsWith("/api/")) {
+    if (url.pathname.startsWith("/api/")) {    // KRYMORA AI VIRAL CLOUD API
+
+    if (url.pathname === "/api/krymora/health") {
+      if (!env.DB) {
+        return json({ ok: false, error: "D1 database not connected" }, 503);
+      }
+
+      try {
+        await env.DB.prepare("SELECT 1").first();
+        return json({
+          ok: true,
+          service: "KRYMORA AI VIRAL CLOUD",
+          database: "connected"
+        });
+      } catch {
+        return json({ ok: false, error: "Database connection failed" }, 503);
+      }
+    }
+
+    if (url.pathname === "/api/krymora/topics") {
+      if (request.method !== "GET") {
+        return json({ error: "GET required" }, 405);
+      }
+
+      try {
+        const result = await env.DB.prepare(
+          "SELECT * FROM research_topics ORDER BY id DESC LIMIT 50"
+        ).all();
+
+        return json({ ok: true, topics: result.results || [] });
+      } catch {
+        return json({ error: "Could not load topics" }, 500);
+      }
+    }
+
+    if (url.pathname === "/api/krymora/approvals") {
+      if (request.method !== "GET") {
+        return json({ error: "GET required" }, 405);
+      }
+
+      try {
+        const result = await env.DB.prepare(
+          "SELECT * FROM approvals ORDER BY id DESC LIMIT 50"
+        ).all();
+
+        return json({ ok: true, approvals: result.results || [] });
+      } catch {
+        return json({ error: "Could not load approvals" }, 500);
+      }
+    }
+
+    if (url.pathname === "/api/krymora/scripts") {
+      if (request.method !== "GET") {
+        return json({ error: "GET required" }, 405);
+      }
+
+      try {
+        const result = await env.DB.prepare(
+          "SELECT * FROM content_scripts ORDER BY id DESC LIMIT 50"
+        ).all();
+
+        return json({ ok: true, scripts: result.results || [] });
+      } catch {
+        return json({ error: "Could not load scripts" }, 500);
+      }
+    }
       return json({ error: "API route not found." }, 404);
     }
 
