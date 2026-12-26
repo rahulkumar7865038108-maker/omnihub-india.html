@@ -248,7 +248,7 @@ if (url.pathname === "/api/trends") {
       count: topics.length,
       topics
     });
-
+ /api/trends
   } catch {
     return json({ error: "Trend research failed" }, 500);
   }
