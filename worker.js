@@ -208,7 +208,51 @@ if (url.pathname === "/api/krymora/research") {
         const result = await env.DB.prepare(
           "SELECT * FROM approvals ORDER BY id DESC LIMIT 50"
         ).all();
+if (url.pathname === "/api/trends") {
+  if (request.method !== "GET") {
+    return json({ error: "GET required" }, 405);
+  }
 
+  try {
+    const response = await fetch(
+      "https://trends.google.com/trending/rss?geo=US",
+      {
+        headers: {
+          "User-Agent": "Mozilla/5.0"
+        }
+      }
+    );
+
+    if (!response.ok) {
+      return json({ error: "Google Trends unavailable" }, 502);
+    }
+
+    const xml = await response.text();
+
+    const topics = [...xml.matchAll(/<title>([\s\S]*?)<\/title>/g)]
+      .slice(1)
+      .map(match =>
+        match[1]
+          .replace(/&amp;/g, "&")
+          .replace(/&quot;/g, '"')
+          .replace(/&lt;/g, "<")
+          .replace(/&gt;/g, ">")
+          .trim()
+      )
+      .filter(Boolean);
+
+    return json({
+      ok: true,
+      country: "US",
+      source: "Google Trends",
+      count: topics.length,
+      topics
+    });
+
+  } catch {
+    return json({ error: "Trend research failed" }, 500);
+  }
+}
         return json({ ok: true, approvals: result.results || [] });
       } catch {
         return json({ error: "Could not load approvals" }, 500);
