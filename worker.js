@@ -105,7 +105,65 @@ export default {
         }, 503);
       }
     }
+// KRYMORA: Google Trends USA research
+if (url.pathname === "/api/krymora/research") {
+  if (request.method !== "GET") {
+    return json({ error: "GET required" }, 405);
+  }
 
+  try {
+    const response = await fetch(
+      "https://trends.google.com/trending/rss?geo=US"
+    );
+
+    if (!response.ok) {
+      return json({ ok: false, error: "Google Trends is unavailable." }, 502);
+    }
+
+    const xml = await response.text();
+
+    function readTag(block, tag) {
+      const pattern = new RegExp(
+        `<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)<\\/${tag}>`,
+        "i"
+      );
+      const match = block.match(pattern);
+      if (!match) return "";
+
+      return match[1]
+        .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+        .replace(/<[^>]*>/g, "")
+        .replace(/&amp;/g, "&")
+        .replace(/&lt;/g, "<")
+        .replace(/&gt;/g, ">")
+        .replace(/&quot;/g, '"')
+        .replace(/&apos;/g, "'");
+    }
+
+    const topics = [...xml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)]
+      .slice(0, 30)
+      .map(match => ({
+        topic: readTag(match[1], "title"),
+        source_url: readTag(match[1], "link"),
+        traffic: readTag(match[1], "ht:approx_traffic"),
+        published: readTag(match[1], "pubDate")
+      }))
+      .filter(item => item.topic);
+
+    return json({
+      ok: true,
+      service: "KRYMORA USA Trend Research",
+      source: "Google Trends",
+      count: topics.length,
+      topics
+    });
+  } catch (error) {
+    return json({
+      ok: false,
+      error: "Research feed could not be fetched."
+    }, 503);
+  }
+}
     if (url.pathname.startsWith("/api/")) {    // KRYMORA AI VIRAL CLOUD API
 
     if (url.pathname === "/api/krymora/health") {
